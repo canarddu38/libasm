@@ -3,16 +3,13 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <stdint.h>
+#include <unistd.h>
 
-#ifndef BONUS
-	#define BONUS	0
-#endif
-
-extern int		ft_strlen(const char *s);
-extern int		ft_strcpy(char *dst, const char *src);
+extern size_t	ft_strlen(const char *s);
+extern char		*ft_strcpy(char *dst, const char *src);
 extern int		ft_strcmp(const char *s1, const char *s2);
-extern int		ft_write(unsigned int fd, const char *buf, size_t count);
-extern int		ft_read(unsigned int fd, char *buf, size_t count);
+extern ssize_t	ft_write(int fd, const char *buf, size_t count);
+extern ssize_t	ft_read(int fd, char *buf, size_t count);
 extern char		*ft_strdup(const char *s);
 extern void		*ft_calloc(size_t nmemb, size_t size);
 
@@ -36,7 +33,7 @@ int		my_strcmp(char *s1, char *s2)
 	return (0);
 }
 
-void	main(void)
+int		main(void)
 {
 	int assertion_count = 0;
 	char test[64];
@@ -49,8 +46,8 @@ void	main(void)
 
 	// strcpy
 	printf("\nft_strcpy:\n");
-	assert((ft_strcpy(test, "Hello World!") == 12 && !my_strcmp("Hello World!", test)), "Could not copy 'Hello World!'")
-	assert((ft_strcpy(test, "") == 0 && !my_strcmp("", test)), "Could not copy ''")
+	assert((ft_strcpy(test, "Hello World!") == test && !my_strcmp("Hello World!", test)), "Could not copy 'Hello World!'")
+	assert((ft_strcpy(test, "") == test && !my_strcmp("", test)), "Could not copy ''")
 
 	// strcmp
 	printf("\nft_strcmp:\n");
@@ -71,8 +68,8 @@ void	main(void)
 	// read
 	printf("\nft_read:\n");
 	char buf[4096] = {0};
-	int s = ft_read(0, buf, 4096);
-	assert((s == ft_strlen(buf)), "Could not read stdin")
+	ssize_t s = ft_read(0, buf, 4096);
+	assert((s >= 0 && (size_t)s == ft_strlen(buf)), "Could not read stdin")
 	assert((ft_read(423, buf, 12) == -1 && errno == EBADF), "Invalid errno")
 
 	// strdup
@@ -85,15 +82,13 @@ void	main(void)
 	// calloc
 	printf("\nft_calloc:\n");
 	void *mem = ft_calloc(4, 1);
-	assert(((unsigned char *)mem)[0] | ((unsigned char *)mem)[3] == 0x0, "Memory not freed")
+	assert(((unsigned char *)mem)[0] == 0 && ((unsigned char *)mem)[3] == 0, "Memory not zeroed")
+	free(mem);
 	void *mem2 = ft_calloc(SIZE_MAX, 1);
-	assert(mem2 == 0 && errno == ENOMEM, "Errno invalid")
+	assert(mem2 == 0 && errno == ENOMEM, "Allocation error errno invalid")
 	errno = 0;
 
 	mem2 = ft_calloc(SIZE_MAX, 2);
-	assert(mem2 == 0 && errno != ENOMEM, "Overflow undetected")
-
-	#if BONUS == 1
-		printf("\n--- BONUS PART ---\n");
-	#endif
+	assert(mem2 == 0 && errno == ENOMEM, "Overflow errno invalid")
+	return (0);
 }

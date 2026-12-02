@@ -2,18 +2,17 @@ section .text
 	global ft_strcpy
 
 ft_strcpy:
-	mov rax, 0
+	mov rax, rdi
+	xor rcx, rcx
 
 .loop:
-	cmp byte [rsi + rax], 0
+	mov dl, [rsi + rcx]
+	mov [rdi + rcx], dl
+	test dl, dl
 	je .end
 
-	mov bh, [rsi + rax]
-	mov [rdi + rax], bh
-	
-	inc rax
+	inc rcx
 	jmp .loop
 
 .end:
-	mov byte [rdi + rax], 0
 	ret

@@ -7,10 +7,7 @@ SRC				= srcs/ft_strlen.s \
 				  srcs/ft_strdup.s \
 				  srcs/ft_calloc.s
 
-SRC_BONUS		= bonus/ft_atoi_base_bonus.s
-
 O_FILES			= $(SRC:%.s=%.o)
-O_FILES_BONUS	= $(O_FILES) $(SRC_BONUS:%.s:%.o)
 
 all: $(NAME)
 
@@ -28,15 +25,9 @@ fclean: clean
 
 re: fclean all
 
-bonus: $(O_FILES_BONUS) $(O_FILES)
-	ar rcs $(NAME) $(O_FILES) $(O_FILES_BONUS)
-
 test: all
-	gcc tests/test.c $(NAME)
+	gcc -Wall -Werror -Wextra tests/test.c $(NAME)
 	./a.out
 
-test_bonus: all
-	gcc tests/test.c $(NAME) -DBONUS=1
-	./a.out
 
-.PHONY: all clean fclean bonus re test_bonus test
+.PHONY: all clean fclean re test

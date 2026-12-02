@@ -1,40 +1,44 @@
 section .text
     global ft_calloc
     extern malloc
+    extern __errno_location
 
 ft_calloc:
-    ; check mul overflow
     mov rax, rdi
     mul rsi
 
     test rdx, rdx
-    jnz .error ; overflow
+    jnz .overflow
 
+    push rbx
+    sub rsp, 8
+    mov rbx, rax
     mov rdi, rax
-    push rdi
     call malloc wrt ..plt
-    pop rcx ; rcx = total_size
 
     test rax, rax
-    jz .error
+    jz .malloc_error
 
-    ; clear memory
+    mov rdx, rax
     mov rdi, rax
+	mov rcx, rbx
+	xor eax, eax
+	rep stosb
+	mov rax, rdx
 
-    mov rdx, 0 ; i = 0
-
-.loop:
-    cmp rdx, rcx
-    jge .end
-
-    mov byte [rdi + rdx], 0
-    inc rdx
-    jmp .loop
-
-.end:
-    mov rax, rdi
+	add rsp, 8
+	pop rbx
     ret
 
-.error:
-    mov rax, 0
+.malloc_error:
+	add rsp, 8
+	pop rbx
+	xor eax, eax
+	ret
+
+.overflow:
+	mov edi, 12 ; ENOMEM
+	call __errno_location wrt ..plt
+	mov dword [rax], 12
+	xor eax, eax
     ret
